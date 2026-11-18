@@ -1,6 +1,6 @@
-# Agora voice agent with AssemblyAI Universal-3 Pro Streaming
+# Agora voice agent with AssemblyAI-STT-3.7-Realtime-Agent
 
-Real-time transcription bot that joins an **Agora** channel, captures participant audio as PCM frames, and streams it to the **AssemblyAI Universal-3 Pro Streaming** model — with **307ms P50 latency** and support for 99+ languages.
+Real-time transcription bot that joins an **Agora** channel, captures participant audio as PCM frames, and streams it to **AssemblyAI-STT-3.7-Realtime-Agent** (`assemblyai-stt-3-7-realtime-agent`), AssemblyAI's streaming model for voice agents, with support for 32 languages.
 
 ## Architecture
 
@@ -14,7 +14,7 @@ Agora channel participant
   This bot (per-participant WebSocket)
         │ raw PCM bytes
         ▼
-  AssemblyAI Universal-3 Pro Streaming
+  AssemblyAI-STT-3.7-Realtime-Agent
   (wss://streaming.assemblyai.com/v3/ws)
         │ Turn event (end_of_turn=true)
         ▼
@@ -32,7 +32,7 @@ One AssemblyAI WebSocket is opened per participant — each speaker gets an inde
 ## Quick start
 
 ```bash
-git clone https://github.com/kelseyefoster/voice-agent-agora-universal-3-pro
+git clone https://github.com/kelsey-aai/voice-agent-agora-universal-3-pro
 cd voice-agent-agora-universal-3-pro
 
 pip install -r requirements.txt
@@ -58,7 +58,7 @@ The bot joins the channel, streams audio from every participant to AssemblyAI, a
 
 ### Audio format
 
-Agora delivers audio as `PcmAudioFrame` objects. The bot configures the output to **16 kHz mono** before subscribing — the format AssemblyAI Universal-3 Pro prefers — so no resampling is needed:
+Agora delivers audio as `PcmAudioFrame` objects. The bot configures the output to **16 kHz mono** before subscribing — the format the streaming API expects — so no resampling is needed:
 
 ```python
 agora_channel.set_playback_audio_frame_before_mixing_parameters(
@@ -116,20 +116,18 @@ def generate_bot_token(app_id, app_cert, channel, uid):
     )
 ```
 
-## Why AssemblyAI Universal-3 Pro?
+## Why AssemblyAI-STT-3.7-Realtime-Agent?
 
-| Metric | AssemblyAI Universal-3 Pro | Deepgram Nova-3 |
+| Metric | AssemblyAI-STT-3.7-Realtime-Agent | Deepgram Nova-3 |
 |---|---|---|
-| P50 latency | **307 ms** | 516 ms |
-| Word Error Rate | **8.14%** | 9.87% |
-| Neural turn detection | ✅ | ❌ (VAD only) |
-| Real-time diarization | ✅ | ❌ |
-| Anti-hallucination | ✅ | ❌ |
-| Languages | 99+ | 36 |
+| Word error rate | **4.53%** | 8.64% |
+| Entity error rate | **13.2%** | 25.1% |
+
+On AssemblyAI's English voice-agent benchmark (12,460 calls), AssemblyAI-STT-3.7-Realtime-Agent has the lowest word error rate and entity error rate of the 26 streaming models measured. It returns the final transcript 86 ms after the caller stops speaking. Source: the [AssemblyAI-STT-3.7-Realtime-Agent research post](https://www.assemblyai.com/blog/assemblyai-stt-3-7-realtime-agent-research).
 
 ## Resources
 
-- [AssemblyAI Universal Streaming docs](https://www.assemblyai.com/docs/speech-to-text/universal-streaming)
+- [AssemblyAI streaming docs: select the speech model](https://www.assemblyai.com/docs/streaming/select-the-speech-model)
 - [Streaming API reference](https://www.assemblyai.com/docs/api-reference/streaming)
 - [Agora Python Server SDK](https://docs.agora.io/en/server-gateway/get-started/build-server-python)
-- [Tutorial: Agora voice agent with AssemblyAI Universal-3 Pro](https://www.assemblyai.com/blog/agora-voice-agent-with-assemblyai-universal-3-pro-streaming)
+- [Tutorial: Agora voice agent with AssemblyAI](https://www.assemblyai.com/blog/agora-voice-agent-with-assemblyai-universal-3-pro-streaming)

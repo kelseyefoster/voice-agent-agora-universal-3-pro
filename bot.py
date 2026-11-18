@@ -1,11 +1,11 @@
 """
-Agora voice agent with AssemblyAI Universal-3 Pro Streaming.
+Agora voice agent with AssemblyAI-STT-3.7-Realtime-Agent.
 
 Architecture:
   Agora channel participant ──► Agora SDK ──► This bot
                                                    │ raw PCM frames (16 kHz mono)
                                                    ▼
-                                    AssemblyAI U3 Pro Streaming WebSocket
+                                    AssemblyAI STT-3.7-Realtime-Agent WebSocket
                                     (wss://streaming.assemblyai.com/v3/ws)
                                                    │ transcript + end_of_turn signal
                                                    ▼
@@ -31,14 +31,13 @@ AGORA_CHANNEL = os.environ.get("AGORA_CHANNEL", "my-channel")
 AGORA_BOT_UID = int(os.environ.get("AGORA_BOT_UID", "9999"))
 ASSEMBLYAI_API_KEY = os.environ["ASSEMBLYAI_API_KEY"]
 
-SAMPLE_RATE = 16000   # AssemblyAI Universal-3 Pro prefers 16 kHz
+SAMPLE_RATE = 16000   # 16 kHz PCM16 mono
 CHANNELS = 1          # mono
 
 AAI_WS_URL = (
     "wss://streaming.assemblyai.com/v3/ws"
     f"?sample_rate={SAMPLE_RATE}"
-    "&speech_model=u3-rt-pro"
-    "&format_turns=true"
+    "&speech_model=assemblyai-stt-3-7-realtime-agent"
 )
 
 
@@ -155,7 +154,7 @@ async def main(channel: str):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Agora transcription bot using AssemblyAI Universal-3 Pro"
+        description="Agora transcription bot using AssemblyAI-STT-3.7-Realtime-Agent"
     )
     parser.add_argument(
         "--channel",
